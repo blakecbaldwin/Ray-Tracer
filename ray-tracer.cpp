@@ -249,15 +249,19 @@ int main()
   triangles[8].reflectivity = 0.0f;
   triangles[9].reflectivity = 0.0f;
 
-  // Scale the monkey to fit in the room and place it just above the floor
-  vector<Triangle> monkey = loadObj("monkey.obj", 0.5f, Vector3{-0.1f, -0.5f, -1.5f});
-  for (Triangle &triangle : monkey)
+  // Load the monkey.obj file and add it to the scene
+  vector<Triangle> monkey = loadObj("monkey.obj");
+  float scale = 0.5f; // Scale the model
+  Vector3 position = Vector3{-0.1f, -0.5f, -1.5f}; // Position the model
+  for (Triangle triangle : monkey)
   {
+    triangle.one = triangle.one * scale + position;
+    triangle.two = triangle.two * scale + position;
+    triangle.three = triangle.three * scale + position;
     triangle.color = Vector3{240, 145, 65};
     triangle.reflectivity = 0.0f;
     triangles.push_back(triangle);
   }
-  cout << "Loaded " << monkey.size() << " monkey triangles" << endl;
   /// Example of how to debug with couts.
   /// You must uncomment the include and namespace lines above
 

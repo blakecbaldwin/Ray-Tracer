@@ -4,48 +4,41 @@
 #include "file_util.h"
 #include "Triangle.hpp"
 
-inline std::vector<Triangle> loadObj(const std::string &path, float scale, Vector3 position)
+inline std::vector<Triangle> loadObj(std::string path)
 {
   std::vector<Vector3> vertices;
   std::vector<Triangle> triangles;
 
-  for (const std::string &line : readLines(path))
+  // Read the obj file line by line
+  for (std::string line : readLines(path))
   {
     std::istringstream input(line);
     std::string type;
     input >> type;
 
+    // Line starts with V is vertex, line starts with F is face
     if (type == "v")
     {
       Vector3 vertex;
-      if (!(input >> vertex.x >> vertex.y >> vertex.z))
-        throw std::runtime_error("Invalid vertex in " + path);
-      vertices.push_back(vertex * scale + position);
+      input >> vertex.x >> vertex.y >> vertex.z;
+      vertices.push_back(vertex);
     }
     else if (type == "f")
     {
-      std::vector<int> face;
-      std::string part;
-      while (input >> part)
+      std::string first, second, third, fourth;
+      input >> first >> second >> third;
+
+      // Get the vertex number, then change to a zero-based index
+      int a = std::stoi(split(first, '/')[0]) - 1;
+      int b = std::stoi(split(second, '/')[0]) - 1;
+      int c = std::stoi(split(third, '/')[0]) - 1;
+      triangles.push_back(Triangle{vertices[a], vertices[b], vertices[c]});
+
+      // if there is a fourth vertex, create a second triangle to form a quad
+      if (input >> fourth)
       {
-        // Only need the vertex number before the first slash
-        int index = std::stoi(part.substr(0, part.find('/')));
-        if (index <= 0)
-          throw std::runtime_error("This loader needs positive vertex numbers");
-        face.push_back(index - 1);
-      }
-
-      if (face.size() != 3 && face.size() != 4)
-        throw std::runtime_error("This loader needs triangle or quad faces");
-
-      triangles.push_back(Triangle{
-          vertices.at(face[0]), vertices.at(face[1]), vertices.at(face[2])});
-
-      // Split a quad into two triangles, keeping the same corner order
-      if (face.size() == 4)
-      {
-        triangles.push_back(Triangle{
-            vertices.at(face[0]), vertices.at(face[2]), vertices.at(face[3])});
+        int d = std::stoi(split(fourth, '/')[0]) - 1;
+        triangles.push_back(Triangle{vertices[a], vertices[c], vertices[d]});
       }
     }
   }
