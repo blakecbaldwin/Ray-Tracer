@@ -237,7 +237,7 @@ int main()
   triangles[8].use_gradient_shader = true;
   triangles[9].use_gradient_shader = true;
 
-  // Use the same setting for both triangles in each wall
+  // Adjust reflectivity for the triangles
   triangles[0].reflectivity = 0.0f;
   triangles[1].reflectivity = 0.0f;
   triangles[2].reflectivity = 0.85f;
